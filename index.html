@@ -812,25 +812,56 @@ function simpanPelanggan(){
   });
 }
 // ===== KEUANGAN =====
-function toggleFormKeu(){
-  var f=document.getElementById('form-keu');
-  f.style.display=f.style.display==='none'?'block':'none';
-}
 function simpanKeu(){
   var jenis=document.getElementById('fk2-jenis').value;
   var tgl=document.getElementById('fk2-tgl').value||'—';
   var ket=document.getElementById('fk2-ket').value||'—';
   var nom=parseInt(document.getElementById('fk2-nominal').value)||0;
-  var isMasuk = jenis==='Pemasukan';
-  var tblId = isMasuk?'tbl-masuk':'tbl-keluar';
-  var tb=document.getElementById(tblId);
-  var tr=tb.insertRow(0);
-  var tglFmt = tgl.replace(/\d{4}-/,'').replace('-',' ');
-  var nomFmt=(isMasuk?'+':'-')+'Rp '+nom.toLocaleString('id-ID');
-  tr.innerHTML='<td>'+tglFmt+'</td><td>'+ket+'</td><td class="'+(isMasuk?'trans-in':'trans-out')+'">'+nomFmt+'</td>';
-  document.getElementById('fk2-ket').value='';
-  document.getElementById('fk2-nominal').value='';
-  toggleFormKeu();
+
+  // 1. Siapkan data keuangan untuk dikirim ke Google Sheets
+  var dataKirim = {
+    targetSheet: "Keuangan", // Menargetkan tab Keuangan di Google Sheets
+    jenis: jenis,
+    tgl: tgl,
+    ket: ket,
+    nominal: nom
+  };
+
+  console.log("Sedang menyimpan data keuangan ke Google Sheets...");
+
+  // 2. Kirim data ke URL Google Sheets yang sama
+  fetch(URL_DATABASE_SHEETS, {
+    method: "POST",
+    body: JSON.stringify(dataKirim)
+  })
+  .then(response => response.json())
+  .then(res => {
+    if (res.result === "success") {
+      
+      // 3. KODE BAWAAN KAMU (Hanya jalan jika sukses tersimpan di Google Sheets)
+      var isMasuk = jenis==='Pemasukan';
+      var tblId = isMasuk?'tbl-masuk':'tbl-keluar';
+      var tb=document.getElementById(tblId);
+      var tr=tb.insertRow(0);
+      var tglFmt = tgl.replace(/\d{4}-/,'').replace('-',' ');
+      var nomFmt=(isMasuk?'+':'-')+'Rp '+nom.toLocaleString('id-ID');
+      tr.innerHTML='<td>'+tglFmt+'</td><td>'+ket+'</td><td class="'+(isMasuk?'trans-in':'trans-out')+'">'+nomFmt+'</td>';
+      
+      // Reset input form keuangan
+      document.getElementById('fk2-ket').value='';
+      document.getElementById('fk2-nominal').value='';
+      toggleFormKeu();
+      
+      alert('Data transaksi keuangan berhasil disimpan ke Google Sheets!');
+      
+    } else {
+      alert('Gagal menyimpan keuangan: ' + res.message);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('Terjadi kesalahan koneksi saat menyimpan data keuangan.');
+  });
 }
 
 // ===== INIT =====
