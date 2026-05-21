@@ -752,25 +752,65 @@ function simpanPesanan(){
 }
 
 // ===== PELANGGAN =====
+// 1. TARUH URL WEB APP GOOGLE KAMU DI SINI (Ganti teks di dalam tanda kutip)
+const URL_DATABASE_SHEETS = "PASTE_URL_WEB_APP_GOOGLE_APPS_SCRIPT_KAMU_DISINI";
+
 function toggleFormPelanggan(){
   var f=document.getElementById('form-pelanggan');
   f.style.display=f.style.display==='none'?'block':'none';
 }
+
 function simpanPelanggan(){
   var nama=document.getElementById('fpl-nama').value.trim();
   var hp=document.getElementById('fpl-hp').value.trim();
   var alamat=document.getElementById('fpl-alamat').value.trim();
   var jenis=document.getElementById('fpl-jenis').value;
+  
   if(!nama){alert('Isi nama pelanggan!');return;}
-  var tb=document.getElementById('tbl-pelanggan');
-  var tr=tb.insertRow(0);
-  tr.innerHTML='<td>'+nama+'</td><td>'+(hp||'-')+'</td><td>'+jenis+'</td><td>'+(alamat||'-')+'</td><td>0 pesanan</td><td><span class="badge b-new">Baru</span></td>';
-  document.getElementById('fpl-nama').value='';
-  document.getElementById('fpl-hp').value='';
-  document.getElementById('fpl-alamat').value='';
-  toggleFormPelanggan();
-}
 
+  // 2. Bungkus data dari form menjadi format JSON untuk dikirim ke Google Sheets
+  var dataKirim = {
+    targetSheet: "Pelanggan", // Nama tab di Google Sheets kamu
+    nama: nama,
+    hp: hp,
+    alamat: alamat
+  };
+
+  // Tampilkan pesan loading sederhana di console (bisa dikembangkan nanti)
+  console.log("Sedang menyimpan ke Google Sheets...");
+
+  // 3. Proses pengiriman data menggunakan Fetch API
+  fetch(URL_DATABASE_SHEETS, {
+    method: "POST",
+    body: JSON.stringify(dataKirim)
+  })
+  .then(response => response.json())
+  .then(res => {
+    if (res.result === "success") {
+      
+      // 4. KODE BAWAAN KAMU (Hanya dijalankan JIKA data sukses masuk Google Sheets)
+      var tb=document.getElementById('tbl-pelanggan');
+      var tr=tb.insertRow(0);
+      tr.innerHTML='<td>'+nama+'</td><td>'+(hp||'-')+'</td><td>'+jenis+'</td><td>'+(alamat||'-')+'</td><td>0 pesanan</td><td><span class="badge b-new">Baru</span></td>';
+      
+      // Reset input form
+      document.getElementById('fpl-nama').value='';
+      document.getElementById('fpl-hp').value='';
+      document.getElementById('fpl-alamat').value='';
+      toggleFormPelanggan();
+      
+      // Notifikasi sukses
+      alert('Data pelanggan berhasil disimpan ke Google Sheets!');
+      
+    } else {
+      alert('Gagal menyimpan ke Google Sheets: ' + res.message);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('Terjadi kesalahan koneksi. Pastikan URL Web App benar.');
+  });
+}
 // ===== KEUANGAN =====
 function toggleFormKeu(){
   var f=document.getElementById('form-keu');
